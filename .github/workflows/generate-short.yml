@@ -23,12 +23,12 @@ on:
       upload:
         description: "Upload the result to YouTube"
         required: false
-        default: false
+        default: true
         type: boolean
       privacy:
         description: "Privacy status for uploads"
         required: false
-        default: "private"
+        default: "public"
         type: choice
         options:
           - private
@@ -60,21 +60,19 @@ jobs:
       - name: Preflight
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
         run: python main.py --check
 
       - name: Generate
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          COVERR_API_KEY: ${{ secrets.COVERR_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
-          # Passed as env rather than interpolated into the script, so a topic
-          # containing shell metacharacters cannot break out of the command.
           INPUT_TOPIC: ${{ inputs.topic }}
           INPUT_RUNS: ${{ inputs.runs || '1' }}
           INPUT_VOICE: ${{ inputs.voice || 'en-US-AvaNeural' }}
           INPUT_UPLOAD: ${{ inputs.upload }}
-          INPUT_PRIVACY: ${{ inputs.privacy || 'private' }}
+          INPUT_PRIVACY: ${{ inputs.privacy || 'public' }}
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
@@ -83,19 +81,16 @@ jobs:
           if [ -n "$INPUT_TOPIC" ]; then
             ARGS+=(--topic "$INPUT_TOPIC")
           fi
-          if [ "$INPUT_UPLOAD" = "true" ]; then
+          if [ "$INPUT_UPLOAD" = "true" ] || [ "${{ github.event_name }}" = "schedule" ]; then
             ARGS+=(--upload --privacy "$INPUT_PRIVACY")
           fi
           python main.py "${ARGS[@]}"
 
       - name: Upload video
-        # Publish whatever rendered, even if a later run in a batch failed.
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: short-${{ github.run_id }}
           path: assets/final/*.mp4
-          # A failed generate already fails the job; erroring here too would
-          # just bury the real cause under a second, misleading error.
           if-no-files-found: warn
           retention-days: 14
