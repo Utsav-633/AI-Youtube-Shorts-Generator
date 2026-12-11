@@ -25,7 +25,7 @@ from main import main_async, parse_args as parse_main_args
 from upload_scheduled import upload_batch, show_status, log
 
 
-async def run_daily_pipeline(count=2, generate_only=False, upload_only=False, lang="pt-BR"):
+async def run_daily_pipeline(count=2, generate_only=False, upload_only=False, lang="en"):
     log("\n" + "═" * 60)
     log(f"🚀 INICIANDO PIPELINE DIÁRIO AUTÔNOMO [{lang}] — AUTOSHORTS AI")
     log("═" * 60)
@@ -36,7 +36,7 @@ async def run_daily_pipeline(count=2, generate_only=False, upload_only=False, la
         log("   • IA selecionando tópicos em alta")
         log("   • Gerando roteiro edutainment (Gemini 3.5 Flash)")
         log(f"   • Gerando narração em {lang} (Edge-TTS)")
-        log("   • Coletando vídeos HD no Pexels")
+        log("   • Coletando vídeos HD no Coverr")
         log("   • Renderizando vídeo final com transições e avatar (FFmpeg)...")
 
         main_args = parse_main_args(["--runs", str(count), "--lang", lang])
@@ -68,7 +68,7 @@ async def run_daily_pipeline(count=2, generate_only=False, upload_only=False, la
 def main():
     parser = argparse.ArgumentParser(description="Pipeline Diário Autônomo (Geração + Upload)")
     parser.add_argument("--count", type=int, default=2, help="Quantidade de vídeos a gerar e publicar por dia (padrão: 2)")
-    parser.add_argument("--lang", choices=["pt-BR", "en"], default="pt-BR", help="Idioma dos vídeos gerados (padrão: pt-BR)")
+    parser.add_argument("--lang", choices=["pt-BR", "en"], default="en", help="Idioma dos vídeos gerados (padrão: en)")
     parser.add_argument("--generate-only", action="store_true", help="Apenas gerar vídeos, sem fazer upload")
     parser.add_argument("--upload-only", action="store_true", help="Apenas fazer upload dos vídeos pendentes")
     parser.add_argument("--status", action="store_true", help="Ver status dos vídeos e histórico")
