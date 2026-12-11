@@ -46,10 +46,10 @@ def clean_cache():
 
             try:
                 if os.path.isfile(file_path) or os.path.islink(file_path):
-                    os.unlink(file_path) # Delete the file
-                    print(f"      Deleted: {filename}") # Print so you can see it working
+                    os.unlink(file_path)  # Delete the file
+                    print(f"      Deleted: {filename}")  # Print so you can see it working
                 elif os.path.isdir(file_path):
-                    shutil.rmtree(file_path) # Delete subfolders if any
+                    shutil.rmtree(file_path)  # Delete subfolders if any
             except Exception as e:
                 print(f"   ❌ Failed to delete {file_path}. Reason: {e}")
 
@@ -78,7 +78,7 @@ def preflight(args=None):
     if not shutil.which("ffprobe"):
         problems.append("ffprobe not found on PATH — it ships with ffmpeg.")
 
-    for key in ("GEMINI_API_KEY", "PEXELS_API_KEY"):
+    for key in ("GEMINI_API_KEY", "COVERR_API_KEY"):
         if not os.getenv(key):
             problems.append(f"{key} is not set — add it to your .env file.")
 
@@ -98,7 +98,7 @@ async def generate_one(args):
     """
     Runs the full pipeline once. Returns the final video path, or None on failure.
     """
-    lang = getattr(args, 'lang', 'pt-BR')
+    lang = getattr(args, 'lang', 'en')
     default_voice = 'pt-BR-FranciscaNeural' if lang == 'pt-BR' else 'en-US-AvaNeural'
     voice = args.voice if args.voice != 'en-US-AvaNeural' else default_voice
 
@@ -219,7 +219,7 @@ def parse_args(argv=None):
     )
     parser.add_argument("--topic", help="Skip the AI topic picker and use this topic.")
     parser.add_argument("--runs", type=int, default=1, help="How many videos to generate (default: 1).")
-    parser.add_argument("--lang", choices=["pt-BR", "en"], default="pt-BR", help="Language for voiceover and script (default: pt-BR).")
+    parser.add_argument("--lang", choices=["pt-BR", "en"], default="en", help="Language for voiceover and script (default: en).")
     parser.add_argument("--voice", default="en-US-AvaNeural", help="edge-tts voice.")
     parser.add_argument("--output", help="Output filename for a single run (default: timestamped).")
     parser.add_argument("--keep-cache", action="store_true", help="Keep intermediate audio/video files.")
